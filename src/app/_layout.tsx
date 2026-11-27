@@ -1,5 +1,19 @@
+/**
+ * Navigator Tree (Skimventory):
+ *
+ * Root Stack
+ * ├── (tabs) [headerShown: false]
+ * │   ├── (inventory) [Stack]
+ * │   │   ├── index        → "/"          (My Inventory list)
+ * │   │   └── item/[id]    → "/item/[id]" (Item Details)
+ * │   └── (stats) [Stack]
+ * │       └── index        → "/stats"     (Inventory Statistics)
+ * ├── about                → "/about"     (About Skimventory)
+ * ├── new-item             → "/new-item"  (Modal: Add Item)
+ * └── +not-found           → unmatched    (Not Found)
+ */
 import { useTheme } from '@/hooks/use-theme';
-import { Link, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 export default function RootLayout() {
@@ -21,22 +35,11 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen
-          name="index"
+          name="(tabs)"
           options={{
-            title: 'Skimventory',
-            headerRight: () => (
-              <Link href="/about" style={{ color: theme.primary, fontSize: 16 }}>
-                About
-              </Link>
-            ),
+            headerShown: false,
           }}
         />
-        <Stack.Screen
-  name="item/[id]"
-  options={{
-    title: '',
-  }}
-/>
         <Stack.Screen
           name="about"
           options={{
