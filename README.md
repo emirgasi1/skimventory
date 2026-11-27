@@ -4,23 +4,33 @@ Skimventory is a scan-first personal inventory app for books, tools, pantry item
 
 ## Features
 
-* Main item type and mock data
-* Reusable item card
-* Inventory list screen
-* Item detail screen with dynamic route (`/item/[id]`) and dynamic header title
-* About screen and stack header navigation
-* Not-found screen (`+not-found`) and safe direct-link back navigation
-* Supabase auth
-* Barcode scanning
-* Product lookup API
-* Add / edit / delete items
-* Categories and filtering
-* Empty and loading states
-* Local persistence (settings / simple copy)
-* Cover images in Supabase Storage
+- Main item type and mock data
+- Reusable item card
+- Bottom tab navigation (`Inventory` and `Stats` tabs with per-tab stack navigators)
+- Inventory list screen
+- Stats overview screen
+- Item detail screen with dynamic route (`/item/[id]`) and dynamic header title
+- Add Item modal (`/new-item`) and About screen with stack header navigation
+- Not-found screen (`+not-found`) and safe direct-link back navigation
+- Supabase auth
+- Barcode scanning
+- Product lookup API
+- Add / edit / delete items
+- Categories and filtering
+- Empty and loading states
+- Local persistence (settings / simple copy)
+- Cover images in Supabase Storage
 
 ## Screenshots
+
+### Themes
 
 | Light Mode | Dark Mode |
 | --- | --- |
 | ![Home in Light mode](docs/light-mode.jpg) | ![Home in Dark mode](docs/dark-mode.jpg) |
+
+### Tabs
+
+| Inventory Tab | Stats Tab |
+| --- | --- |
+| ![Inventory Tab](docs/inventory-tab.jpg) | ![Stats Tab](docs/stats-tab.jpg) |
