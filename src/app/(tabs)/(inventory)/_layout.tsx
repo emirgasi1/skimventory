@@ -1,6 +1,11 @@
 import { useHeaderOptions } from '@/hooks/use-header-options';
 import { useTheme } from '@/hooks/use-theme';
 import { Link, Stack } from 'expo-router';
+import { View } from 'react-native';
+
+export const unstable_settings = {
+  initialRouteName: 'index',
+};
 
 export default function InventoryStackLayout() {
   const theme = useTheme();
@@ -13,9 +18,14 @@ export default function InventoryStackLayout() {
         options={{
           title: 'Skimventory',
           headerRight: () => (
-            <Link href="/about" style={{ color: theme.primary, fontSize: 16 }}>
-              About
-            </Link>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              <Link href="/new-item" style={{ color: theme.primary, fontSize: 16 }}>
+                Add
+              </Link>
+              <Link href="/about" style={{ color: theme.primary, fontSize: 16 }}>
+                About
+              </Link>
+            </View>
           ),
         }}
       />
