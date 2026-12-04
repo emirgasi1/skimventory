@@ -1,4 +1,4 @@
-import type { ItemFormValues } from '@/app/new-item';
+import type { ItemFormValues } from '@/components/ItemForm';
 
 export type ItemFormErrors = Partial<Record<keyof ItemFormValues, string>>;
 
