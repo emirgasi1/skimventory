@@ -4,9 +4,13 @@ import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Category } from '@/types';
 import { validateItem } from '@/utils/validate-item';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useRef, useState } from 'react';
 import {
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -38,6 +42,7 @@ const initialValues: ItemFormValues = {
 
 export default function NewItemScreen() {
   const theme = useTheme();
+  const headerHeight = useHeaderHeight();
   const [values, setValues] = useState<ItemFormValues>(initialValues);
   const [submitted, setSubmitted] = useState(false);
 
@@ -71,116 +76,130 @@ export default function NewItemScreen() {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <FormField
-        label="Title"
-        value={values.title}
-        onChangeText={(text) => set('title', text)}
-        error={submitted ? errors.title : undefined}
-        placeholder="e.g. Clean Code"
-        keyboardType="default"
-        autoCapitalize="words"
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={() => creatorRef.current?.focus()}
-      />
-
-      <FormField
-        ref={creatorRef}
-        label="Creator / Author"
-        value={values.creator}
-        onChangeText={(text) => set('creator', text)}
-        error={submitted ? errors.creator : undefined}
-        placeholder="e.g. Robert C. Martin"
-        keyboardType="default"
-        autoCapitalize="words"
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={() => barcodeRef.current?.focus()}
-      />
-
-      <FormField
-        ref={barcodeRef}
-        label="Barcode"
-        value={values.barcode}
-        onChangeText={(text) => set('barcode', text)}
-        error={submitted ? errors.barcode : undefined}
-        placeholder="e.g. 9780132350884"
-        keyboardType="numeric"
-        autoCapitalize="none"
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={() => yearRef.current?.focus()}
-      />
-
-      <FormField
-        ref={yearRef}
-        label="Year"
-        value={values.year}
-        onChangeText={(text) => set('year', text)}
-        error={submitted ? errors.year : undefined}
-        placeholder="e.g. 2008"
-        keyboardType="number-pad"
-        autoCapitalize="none"
-        returnKeyType="done"
-      />
-
-      <View style={styles.section}>
-        <Text style={[styles.sectionLabel, { color: theme.text }]}>Category</Text>
-        <View style={styles.chipsRow}>
-          {CATEGORIES.map((cat) => (
-            <FilterChip
-              key={cat}
-              label={cat}
-              selected={values.category === cat}
-              onPress={() => handleToggleCategory(cat)}
-            />
-          ))}
-        </View>
-        {submitted && errors.category ? (
-          <Text style={[styles.errorText, { color: theme.danger }]}>
-            {errors.category}
-          </Text>
-        ) : null}
-      </View>
-
-      <View style={styles.switchRow}>
-        <Text style={[styles.sectionLabel, { color: theme.text }]}>Add notes</Text>
-        <Switch
-          value={values.addNotes}
-          onValueChange={handleToggleNotes}
-          trackColor={{ false: theme.border, true: theme.primary }}
-          thumbColor={theme.card}
-        />
-      </View>
-
-      {values.addNotes ? (
-        <FormField
-          label="Notes"
-          value={values.notes}
-          onChangeText={(text) => set('notes', text)}
-          error={submitted ? errors.notes : undefined}
-          placeholder="Optional notes or condition details"
-          keyboardType="default"
-          autoCapitalize="sentences"
-          multiline
-        />
-      ) : null}
-
-      <Pressable
-        onPress={handleSave}
-        style={[styles.button, { backgroundColor: theme.primary }]}
+    <KeyboardAvoidingView
+      style={[styles.flex, { backgroundColor: theme.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
+      keyboardVerticalOffset={headerHeight}
+    >
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
       >
-        <Text style={[styles.buttonText, { color: theme.onPrimary }]}>Save</Text>
-      </Pressable>
-    </View>
+        <FormField
+          label="Title"
+          value={values.title}
+          onChangeText={(text) => set('title', text)}
+          error={submitted ? errors.title : undefined}
+          placeholder="e.g. Clean Code"
+          keyboardType="default"
+          autoCapitalize="words"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => creatorRef.current?.focus()}
+        />
+
+        <FormField
+          ref={creatorRef}
+          label="Creator / Author"
+          value={values.creator}
+          onChangeText={(text) => set('creator', text)}
+          error={submitted ? errors.creator : undefined}
+          placeholder="e.g. Robert C. Martin"
+          keyboardType="default"
+          autoCapitalize="words"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => barcodeRef.current?.focus()}
+        />
+
+        <FormField
+          ref={barcodeRef}
+          label="Barcode"
+          value={values.barcode}
+          onChangeText={(text) => set('barcode', text)}
+          error={submitted ? errors.barcode : undefined}
+          placeholder="e.g. 9780132350884"
+          keyboardType="numeric"
+          autoCapitalize="none"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => yearRef.current?.focus()}
+        />
+
+        <FormField
+          ref={yearRef}
+          label="Year"
+          value={values.year}
+          onChangeText={(text) => set('year', text)}
+          error={submitted ? errors.year : undefined}
+          placeholder="e.g. 2008"
+          keyboardType="number-pad"
+          autoCapitalize="none"
+          returnKeyType="done"
+        />
+
+        <View style={styles.section}>
+          <Text style={[styles.sectionLabel, { color: theme.text }]}>Category</Text>
+          <View style={styles.chipsRow}>
+            {CATEGORIES.map((cat) => (
+              <FilterChip
+                key={cat}
+                label={cat}
+                selected={values.category === cat}
+                onPress={() => handleToggleCategory(cat)}
+              />
+            ))}
+          </View>
+          {submitted && errors.category ? (
+            <Text style={[styles.errorText, { color: theme.danger }]}>
+              {errors.category}
+            </Text>
+          ) : null}
+        </View>
+
+        <View style={styles.switchRow}>
+          <Text style={[styles.sectionLabel, { color: theme.text }]}>Add notes</Text>
+          <Switch
+            value={values.addNotes}
+            onValueChange={handleToggleNotes}
+            trackColor={{ false: theme.border, true: theme.primary }}
+            thumbColor={theme.card}
+          />
+        </View>
+
+        {values.addNotes ? (
+          <FormField
+            label="Notes"
+            value={values.notes}
+            onChangeText={(text) => set('notes', text)}
+            error={submitted ? errors.notes : undefined}
+            placeholder="Optional notes or condition details"
+            keyboardType="default"
+            autoCapitalize="sentences"
+            multiline
+          />
+        ) : null}
+
+        <Pressable
+          onPress={handleSave}
+          style={[styles.button, { backgroundColor: theme.primary }]}
+        >
+          <Text style={[styles.buttonText, { color: theme.onPrimary }]}>Save</Text>
+        </Pressable>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  flex: {
     flex: 1,
+  },
+  content: {
     padding: Spacing.md,
+    paddingBottom: Spacing.xl,
     gap: Spacing.md,
   },
   section: {
