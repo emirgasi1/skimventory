@@ -1,48 +1,77 @@
+import FormField from '@/components/FormField';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { Stack, useRouter } from 'expo-router';
+import type { Category } from '@/types';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-export default function NewItemModal() {
+export type ItemFormValues = {
+  title: string;
+  creator: string;
+  barcode: string;
+  category: Category | null;
+  year: string;
+  addNotes: boolean;
+  notes: string;
+};
+
+const initialValues: ItemFormValues = {
+  title: '',
+  creator: '',
+  barcode: '',
+  category: null,
+  year: '',
+  addNotes: false,
+  notes: '',
+};
+
+export default function NewItemScreen() {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
-  const router = useRouter();
+  const [values, setValues] = useState<ItemFormValues>(initialValues);
 
-  function closeModal() {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace('/');
-    }
+  function set<K extends keyof ItemFormValues>(key: K, value: ItemFormValues[K]) {
+    setValues((v) => ({ ...v, [key]: value }));
+  }
+
+  function handleSave() {
+    console.log(values);
   }
 
   return (
-    <View
-      style={[
-        styles.container,
-        {
-          backgroundColor: theme.background,
-          paddingBottom: Spacing.lg + insets.bottom,
-        },
-      ]}
-    >
-      <Stack.Screen
-        options={{
-          title: 'Add Item',
-        }}
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <FormField
+        label="Title"
+        value={values.title}
+        onChangeText={(text) => set('title', text)}
+        placeholder="e.g. Clean Code"
       />
 
-      <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
-        <Text style={[styles.heading, { color: theme.text }]}>Add Item</Text>
-        <Text style={[styles.body, { color: theme.muted }]}>Not yet implemented</Text>
-      </View>
+      <FormField
+        label="Creator / Author"
+        value={values.creator}
+        onChangeText={(text) => set('creator', text)}
+        placeholder="e.g. Robert C. Martin"
+      />
+
+      <FormField
+        label="Barcode"
+        value={values.barcode}
+        onChangeText={(text) => set('barcode', text)}
+        placeholder="e.g. 9780132350884"
+      />
+
+      <FormField
+        label="Year"
+        value={values.year}
+        onChangeText={(text) => set('year', text)}
+        placeholder="e.g. 2008"
+      />
 
       <Pressable
-        onPress={closeModal}
+        onPress={handleSave}
         style={[styles.button, { backgroundColor: theme.primary }]}
       >
-        <Text style={[styles.buttonText, { color: theme.onPrimary }]}>Done</Text>
+        <Text style={[styles.buttonText, { color: theme.onPrimary }]}>Save</Text>
       </Pressable>
     </View>
   );
@@ -52,31 +81,18 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: Spacing.md,
-    justifyContent: 'space-between',
-  },
-  card: {
-    padding: Spacing.lg,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    gap: Spacing.sm,
-    marginTop: Spacing.md,
-  },
-  heading: {
-    fontSize: FontSize.title,
-    fontWeight: 'bold',
-  },
-  body: {
-    fontSize: FontSize.body,
-    lineHeight: 22,
+    gap: Spacing.md,
   },
   button: {
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
+    minHeight: 48,
     borderRadius: Radius.md,
     alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.md,
+    marginTop: Spacing.sm,
   },
   buttonText: {
     fontSize: FontSize.body,
-    fontWeight: 'bold',
+    fontWeight: '600',
   },
 });
