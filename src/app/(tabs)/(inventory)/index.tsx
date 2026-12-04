@@ -5,8 +5,8 @@ import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { fetchItems } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
 import type { InventoryItem } from '@/types';
-import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -37,31 +37,38 @@ export default function HomeScreen() {
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
   const cardWidth = (width - 2 * Spacing.md - (columns - 1) * Spacing.md) / columns;
 
-  useEffect(() => {
-    let ignore = false;
-    setStatus('loading');
+  useFocusEffect(
+    useCallback(() => {
+      let ignore = false;
+      if (items.length === 0 && status === 'loading') {
+        setStatus('loading');
+      }
 
-    fetchItems()
-      .then((data) => {
-        if (!ignore) {
-          setItems(data);
-          setStatus('ready');
-        }
-      })
-      .catch(() => {
-        if (!ignore) setStatus('error');
-      });
+      fetchItems()
+        .then((data) => {
+          if (!ignore) {
+            setItems(data);
+            setStatus('ready');
+          }
+        })
+        .catch(() => {
+          if (!ignore && items.length === 0) {
+            setStatus('error');
+          }
+        });
 
-    return () => {
-      ignore = true;
-    };
-  }, [attempt]);
+      return () => {
+        ignore = true;
+      };
+    }, [attempt])
+  );
 
   async function onRefresh() {
     setRefreshing(true);
     try {
       const data = await fetchItems();
       setItems(data);
+      setStatus('ready');
     } catch (e) {
     } finally {
       setRefreshing(false);
@@ -82,7 +89,10 @@ export default function HomeScreen() {
         <Text style={[styles.errorText, { color: theme.text }]}>Could not load inventory</Text>
         <Pressable
           style={[styles.button, { backgroundColor: theme.primary }]}
-          onPress={() => setAttempt((a) => a + 1)}
+          onPress={() => {
+            setStatus('loading');
+            setAttempt((a) => a + 1);
+          }}
         >
           <Text style={[styles.buttonText, { color: theme.onPrimary }]}>Try again</Text>
         </Pressable>

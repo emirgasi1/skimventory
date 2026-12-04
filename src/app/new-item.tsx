@@ -1,12 +1,15 @@
 import FilterChip from '@/components/FilterChip';
 import FormField from '@/components/FormField';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
+import { saveItem } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
-import type { Category } from '@/types';
-import { validateItem } from '@/utils/validate-item';
+import type { Category, InventoryItem } from '@/types';
+import { parseLocalizedNumber, validateItem } from '@/utils/validate-item';
+import { router } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -19,6 +22,7 @@ import {
 } from 'react-native';
 
 const CATEGORIES: Category[] = ['book', 'tool', 'pantry', 'other'];
+const DEFAULT_IMAGE_URL = 'https://placehold.co/400x400/png?text=Item';
 
 export type ItemFormValues = {
   title: string;
@@ -40,11 +44,28 @@ const initialValues: ItemFormValues = {
   notes: '',
 };
 
+function toNewItem(values: ItemFormValues): Omit<InventoryItem, 'id'> {
+  const parsedYear = values.year.trim()
+    ? parseLocalizedNumber(values.year)
+    : undefined;
+
+  return {
+    title: values.title.trim(),
+    creator: values.creator.trim() || undefined,
+    barcode: values.barcode.trim(),
+    category: values.category ?? 'other',
+    year: parsedYear !== undefined && !Number.isNaN(parsedYear) ? parsedYear : undefined,
+    imageUrl: DEFAULT_IMAGE_URL,
+    notes: values.addNotes && values.notes.trim() ? values.notes.trim() : undefined,
+  };
+}
+
 export default function NewItemScreen() {
   const theme = useTheme();
   const headerHeight = useHeaderHeight();
   const [values, setValues] = useState<ItemFormValues>(initialValues);
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const creatorRef = useRef<TextInputInstance>(null);
   const barcodeRef = useRef<TextInputInstance>(null);
@@ -67,12 +88,20 @@ export default function NewItemScreen() {
     }
   }
 
-  function handleSave() {
+  async function handleSave() {
+    if (saving) return;
     setSubmitted(true);
     if (Object.keys(errors).length > 0) {
       return;
     }
-    console.log('Valid form values:', values);
+
+    setSaving(true);
+    try {
+      await saveItem(toNewItem(values));
+      router.back();
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -184,9 +213,18 @@ export default function NewItemScreen() {
 
         <Pressable
           onPress={handleSave}
-          style={[styles.button, { backgroundColor: theme.primary }]}
+          disabled={saving}
+          accessibilityState={{ busy: saving }}
+          style={[
+            styles.button,
+            { backgroundColor: theme.primary, opacity: saving ? 0.7 : 1 },
+          ]}
         >
-          <Text style={[styles.buttonText, { color: theme.onPrimary }]}>Save</Text>
+          {saving ? (
+            <ActivityIndicator color={theme.onPrimary} />
+          ) : (
+            <Text style={[styles.buttonText, { color: theme.onPrimary }]}>Save</Text>
+          )}
         </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>
