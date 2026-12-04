@@ -2,7 +2,9 @@ import EmptyState from '@/components/EmptyState';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { getItemById } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import type { InventoryItem } from '@/types';
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,7 +14,15 @@ export default function ItemDetailsScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const item = id ? getItemById(id) : undefined;
+  const [item, setItem] = useState<InventoryItem | undefined>(() =>
+    id ? getItemById(id) : undefined
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      setItem(id ? getItemById(id) : undefined);
+    }, [id])
+  );
 
   function handleBackToList() {
     if (router.canGoBack()) {
@@ -20,6 +30,14 @@ export default function ItemDetailsScreen() {
     } else {
       router.replace('/');
     }
+  }
+
+  function handleEditItem() {
+    if (!item) return;
+    router.push({
+      pathname: '/edit-item',
+      params: { id: String(item.id) },
+    });
   }
 
   if (!item) {
@@ -41,7 +59,7 @@ export default function ItemDetailsScreen() {
   }
 
   const notesText =
-    'notes' in item && typeof item.notes === 'string' && item.notes.trim().length > 0
+    typeof item.notes === 'string' && item.notes.trim().length > 0
       ? item.notes
       : 'No notes for this item.';
 
@@ -79,6 +97,13 @@ export default function ItemDetailsScreen() {
         <Text style={[styles.sectionTitle, { color: theme.text }]}>Notes</Text>
         <Text style={[styles.notesText, { color: theme.muted }]}>{notesText}</Text>
       </View>
+
+      <Pressable
+        onPress={handleEditItem}
+        style={[styles.secondaryButton, { borderColor: theme.primary }]}
+      >
+        <Text style={[styles.secondaryButtonText, { color: theme.primary }]}>Edit</Text>
+      </Pressable>
 
       <Pressable
         onPress={handleBackToList}
@@ -147,6 +172,17 @@ const styles = StyleSheet.create({
   notesText: {
     fontSize: FontSize.body,
     lineHeight: 22,
+  },
+  secondaryButton: {
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  secondaryButtonText: {
+    fontSize: FontSize.body,
+    fontWeight: 'bold',
   },
   button: {
     paddingVertical: Spacing.md,
