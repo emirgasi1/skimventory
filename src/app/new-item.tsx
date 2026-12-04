@@ -3,6 +3,7 @@ import FormField from '@/components/FormField';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Category } from '@/types';
+import { validateItem } from '@/utils/validate-item';
 import { useRef, useState } from 'react';
 import {
   Pressable,
@@ -38,10 +39,13 @@ const initialValues: ItemFormValues = {
 export default function NewItemScreen() {
   const theme = useTheme();
   const [values, setValues] = useState<ItemFormValues>(initialValues);
+  const [submitted, setSubmitted] = useState(false);
 
   const creatorRef = useRef<TextInputInstance>(null);
   const barcodeRef = useRef<TextInputInstance>(null);
   const yearRef = useRef<TextInputInstance>(null);
+
+  const errors = validateItem(values);
 
   function set<K extends keyof ItemFormValues>(key: K, value: ItemFormValues[K]) {
     setValues((v) => ({ ...v, [key]: value }));
@@ -59,7 +63,11 @@ export default function NewItemScreen() {
   }
 
   function handleSave() {
-    console.log(values);
+    setSubmitted(true);
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
+    console.log('Valid form values:', values);
   }
 
   return (
@@ -68,6 +76,7 @@ export default function NewItemScreen() {
         label="Title"
         value={values.title}
         onChangeText={(text) => set('title', text)}
+        error={submitted ? errors.title : undefined}
         placeholder="e.g. Clean Code"
         keyboardType="default"
         autoCapitalize="words"
@@ -81,6 +90,7 @@ export default function NewItemScreen() {
         label="Creator / Author"
         value={values.creator}
         onChangeText={(text) => set('creator', text)}
+        error={submitted ? errors.creator : undefined}
         placeholder="e.g. Robert C. Martin"
         keyboardType="default"
         autoCapitalize="words"
@@ -94,8 +104,9 @@ export default function NewItemScreen() {
         label="Barcode"
         value={values.barcode}
         onChangeText={(text) => set('barcode', text)}
+        error={submitted ? errors.barcode : undefined}
         placeholder="e.g. 9780132350884"
-        keyboardType="number-pad"
+        keyboardType="numeric"
         autoCapitalize="none"
         returnKeyType="next"
         submitBehavior="submit"
@@ -107,6 +118,7 @@ export default function NewItemScreen() {
         label="Year"
         value={values.year}
         onChangeText={(text) => set('year', text)}
+        error={submitted ? errors.year : undefined}
         placeholder="e.g. 2008"
         keyboardType="number-pad"
         autoCapitalize="none"
@@ -125,6 +137,11 @@ export default function NewItemScreen() {
             />
           ))}
         </View>
+        {submitted && errors.category ? (
+          <Text style={[styles.errorText, { color: theme.danger }]}>
+            {errors.category}
+          </Text>
+        ) : null}
       </View>
 
       <View style={styles.switchRow}>
@@ -142,6 +159,7 @@ export default function NewItemScreen() {
           label="Notes"
           value={values.notes}
           onChangeText={(text) => set('notes', text)}
+          error={submitted ? errors.notes : undefined}
           placeholder="Optional notes or condition details"
           keyboardType="default"
           autoCapitalize="sentences"
@@ -176,6 +194,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Spacing.sm,
+  },
+  errorText: {
+    fontSize: FontSize.small,
   },
   switchRow: {
     flexDirection: 'row',
