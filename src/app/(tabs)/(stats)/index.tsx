@@ -1,20 +1,19 @@
 import EmptyState from '@/components/EmptyState';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
+import { useSettings } from '@/context/settings-context';
 import { useTheme } from '@/hooks/use-theme';
 import { useItemsStore } from '@/store/use-items-store';
 import { Link } from 'expo-router';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useShallow } from 'zustand/react/shallow';
 
 export default function StatsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { unit, toggleUnit, formatDistance } = useSettings();
 
-  // Task 7 trigger (temporarily uncomment to see "Maximum update depth exceeded"):
-  // const { items, status } = useItemsStore((s) => ({ items: s.items, status: s.status }));
-
-  // Task 7 fix using useShallow:
+  
   const { items, status } = useItemsStore(
     useShallow((s) => ({ items: s.items, status: s.status }))
   );
@@ -44,6 +43,8 @@ export default function StatsScreen() {
   const pantryCount = items.filter((i) => i.category === 'pantry').length;
   const otherCount = items.filter((i) => i.category === 'other').length;
 
+  const restockRadiusKm = 2.5 + totalItems * 0.4;
+
   const featuredItem =
     totalItems > 0
       ? [...items].sort((a, b) => (b.year ?? 0) - (a.year ?? 0))[0]
@@ -57,6 +58,25 @@ export default function StatsScreen() {
         { paddingBottom: Spacing.lg + insets.bottom },
       ]}
     >
+      <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
+        <View style={styles.switchRow}>
+          <View style={styles.switchTextGroup}>
+            <Text style={[styles.title, { color: theme.text }]}>Distance Unit</Text>
+            <Text style={[styles.label, { color: theme.muted }]}>
+              Current: {unit === 'miles' ? 'Miles (mi)' : 'Kilometers (km)'}
+            </Text>
+          </View>
+          <Switch
+            value={unit === 'miles'}
+            onValueChange={toggleUnit}
+            trackColor={{ false: theme.border, true: theme.primary }}
+          />
+        </View>
+        <Text style={[styles.meta, { color: theme.text }]}>
+          Restock Radius: {formatDistance(restockRadiusKm)}
+        </Text>
+      </View>
+
       <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
         <Text style={[styles.label, { color: theme.muted }]}>Total Tracked Items</Text>
         <Text style={[styles.heroValue, { color: theme.text }]}>{totalItems}</Text>
@@ -118,6 +138,16 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     borderRadius: Radius.md,
     borderWidth: 1,
+    gap: Spacing.xs,
+  },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.md,
+  },
+  switchTextGroup: {
+    flex: 1,
     gap: Spacing.xs,
   },
   grid: {

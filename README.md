@@ -7,8 +7,9 @@ Skimventory is a scan-first personal inventory app for books, tools, pantry item
 - Main item type and mock data
 - Reusable item card
 - Bottom tab navigation (`Inventory` and `Stats` tabs with per-tab stack navigators)
-- Inventory list screen with focus-aware refresh, filtering, and sorting
-- Stats overview screen
+- Inventory list screen with pull-to-refresh, filtering, and sorting
+- Stats overview screen updating live from global store data with an empty state
+- Global Zustand store (`useItemsStore`) with single root-layout load, immutable add/update/delete actions, and a `useItem` selector
 - Item detail screen with dynamic route (`/item/[id]`) and dynamic header title
 - Add Item (`/new-item`) and Edit Item (`/edit-item`) screens sharing a reusable `ItemForm`
 - About screen and not-found screen (`+not-found`) with safe direct-link back navigation
@@ -47,7 +48,9 @@ Skimventory is a scan-first personal inventory app for books, tools, pantry item
 | `saving` (form save in-progress flag) | New item, Edit item (`ItemForm`) | **Local** |
 | `item` (selected item lookup state) | Item details | **Global** *(replaced by store selector)* |
 
+### Selector Note
 
+Returning a new object literal from a Zustand selector creates a new reference on every render, causing repeated re-render checks that can hit "Maximum update depth exceeded" unless memoized with `useShallow` or split into individual primitive/state selectors.
 
 ## Screenshots
 

@@ -1,3 +1,4 @@
+import { SettingsProvider } from '@/context/settings-context';
 import { useHeaderOptions } from '@/hooks/use-header-options';
 import { useItemsStore } from '@/store/use-items-store';
 import { Stack } from 'expo-router';
@@ -17,7 +18,7 @@ export default function RootLayout() {
   }, [load]);
 
   return (
-    <>
+    <SettingsProvider>
       <StatusBar style="auto" />
       <Stack screenOptions={headerOptions}>
         <Stack.Screen
@@ -40,6 +41,6 @@ export default function RootLayout() {
           }}
         />
       </Stack>
-    </>
+    </SettingsProvider>
   );
 }
