@@ -5,13 +5,19 @@ import { useItemsStore } from '@/store/use-items-store';
 import { Link } from 'expo-router';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useShallow } from 'zustand/react/shallow';
 
 export default function StatsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
-  const items = useItemsStore((s) => s.items);
-  const status = useItemsStore((s) => s.status);
+  // Task 7 trigger (temporarily uncomment to see "Maximum update depth exceeded"):
+  // const { items, status } = useItemsStore((s) => ({ items: s.items, status: s.status }));
+
+  // Task 7 fix using useShallow:
+  const { items, status } = useItemsStore(
+    useShallow((s) => ({ items: s.items, status: s.status }))
+  );
 
   if (status === 'idle' || status === 'loading') {
     return (
