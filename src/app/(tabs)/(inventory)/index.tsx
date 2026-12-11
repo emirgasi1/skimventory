@@ -2,11 +2,11 @@ import EmptyState from '@/components/EmptyState';
 import FilterChip from '@/components/FilterChip';
 import ItemCard from '@/components/ItemCard';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
-import { fetchItems } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
+import { useItemsStore } from '@/store/use-items-store';
 import type { InventoryItem } from '@/types';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -27,9 +27,11 @@ export default function HomeScreen() {
   const { width } = useWindowDimensions();
   const router = useRouter();
 
-  const [items, setItems] = useState<InventoryItem[]>([]);
-  const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
-  const [attempt, setAttempt] = useState(0);
+  const items = useItemsStore((s) => s.items);
+  const status = useItemsStore((s) => s.status);
+  const load = useItemsStore((s) => s.load);
+  const refresh = useItemsStore((s) => s.refresh);
+
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<string>('all');
   const [sort, setSort] = useState<'default' | 'az' | 'newest'>('default');
@@ -37,45 +39,16 @@ export default function HomeScreen() {
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
   const cardWidth = (width - 2 * Spacing.md - (columns - 1) * Spacing.md) / columns;
 
-  useFocusEffect(
-    useCallback(() => {
-      let ignore = false;
-      if (items.length === 0 && status === 'loading') {
-        setStatus('loading');
-      }
-
-      fetchItems()
-        .then((data) => {
-          if (!ignore) {
-            setItems(data);
-            setStatus('ready');
-          }
-        })
-        .catch(() => {
-          if (!ignore && items.length === 0) {
-            setStatus('error');
-          }
-        });
-
-      return () => {
-        ignore = true;
-      };
-    }, [attempt])
-  );
-
   async function onRefresh() {
     setRefreshing(true);
     try {
-      const data = await fetchItems();
-      setItems(data);
-      setStatus('ready');
-    } catch (e) {
+      await refresh();
     } finally {
       setRefreshing(false);
     }
   }
 
-  if (status === 'loading') {
+  if (status === 'idle' || status === 'loading') {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
         <ActivityIndicator size="large" color={theme.primary} />
@@ -89,10 +62,7 @@ export default function HomeScreen() {
         <Text style={[styles.errorText, { color: theme.text }]}>Could not load inventory</Text>
         <Pressable
           style={[styles.button, { backgroundColor: theme.primary }]}
-          onPress={() => {
-            setStatus('loading');
-            setAttempt((a) => a + 1);
-          }}
+          onPress={() => void load()}
         >
           <Text style={[styles.buttonText, { color: theme.onPrimary }]}>Try again</Text>
         </Pressable>
@@ -118,7 +88,9 @@ export default function HomeScreen() {
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: () => setItems((list) => list.filter((i) => i.id !== item.id)),
+        onPress: () => {
+          // Wired to a store action in Task 4
+        },
       },
     ]);
   }
