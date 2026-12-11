@@ -21,7 +21,7 @@ export const Colors = {
     onPrimary: '#111827',    
     success: '#22C55E',       
     warning: '#FBBF24',       
-    danger: '#EF4444',        
+    danger: '#F87171',      
   },
 } as const;
 

@@ -31,6 +31,7 @@ export default function HomeScreen() {
   const status = useItemsStore((s) => s.status);
   const load = useItemsStore((s) => s.load);
   const refresh = useItemsStore((s) => s.refresh);
+  const deleteItem = useItemsStore((s) => s.deleteItem);
 
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<string>('all');
@@ -89,7 +90,7 @@ export default function HomeScreen() {
         text: 'Delete',
         style: 'destructive',
         onPress: () => {
-          // Wired to a store action in Task 4
+          void deleteItem(String(item.id));
         },
       },
     ]);

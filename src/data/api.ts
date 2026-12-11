@@ -42,3 +42,12 @@ export async function updateItem(
   items[index] = updated;
   return updated;
 }
+
+export async function deleteItem(id: string): Promise<void> {
+  await wait(500);
+  const index = items.findIndex((item) => String(item.id) === id);
+  if (index === -1) {
+    throw new Error('Item not found');
+  }
+  items.splice(index, 1);
+}

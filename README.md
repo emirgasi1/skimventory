@@ -32,6 +32,23 @@ Skimventory is a scan-first personal inventory app for books, tools, pantry item
 | `year` | Number | `number-pad` | Optional; if provided, must be a valid whole number between `0` and the current year |
 | `addNotes` / `notes` | Switch + Text | `default` (`sentences` capitalization) | Optional; shown only when the switch is enabled, non-empty if toggled on |
 
+## State Map
+
+| State | Screens / Components | Local or Global |
+| --- | --- | --- |
+| `items` (inventory items array) | Inventory list, Item details, Edit item, Stats tab | **Global** |
+| `status` (`'idle' \| 'loading' \| 'error' \| 'ready'`) | Inventory list, Item details, Edit item, Stats tab | **Global** |
+| `attempt` (retry counter) | Inventory list | **Local** |
+| `refreshing` (pull-to-refresh state) | Inventory list | **Local** |
+| `filter` (selected category filter) | Inventory list | **Local** |
+| `sort` (selected sort order) | Inventory list | **Local** |
+| `values` (form field values) | New item, Edit item (`ItemForm`) | **Local** |
+| `submitted` (form submit attempted flag) | New item, Edit item (`ItemForm`) | **Local** |
+| `saving` (form save in-progress flag) | New item, Edit item (`ItemForm`) | **Local** |
+| `item` (selected item lookup state) | Item details | **Global** *(replaced by store selector)* |
+
+
+
 ## Screenshots
 
 ### Themes

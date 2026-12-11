@@ -2,7 +2,7 @@ import ItemForm, {
   emptyItemFormValues,
   type ItemFormValues,
 } from '@/components/ItemForm';
-import { saveItem } from '@/data/api';
+import { useItemsStore } from '@/store/use-items-store';
 import type { InventoryItem } from '@/types';
 import { parseLocalizedNumber } from '@/utils/validate-item';
 import { router } from 'expo-router';
@@ -26,8 +26,10 @@ function toNewItem(values: ItemFormValues): Omit<InventoryItem, 'id'> {
 }
 
 export default function NewItemScreen() {
+  const addItem = useItemsStore((s) => s.addItem);
+
   async function handleCreate(values: ItemFormValues) {
-    await saveItem(toNewItem(values));
+    await addItem(toNewItem(values));
     if (router.canGoBack()) {
       router.back();
     } else {
