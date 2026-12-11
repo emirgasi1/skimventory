@@ -1,10 +1,8 @@
 import EmptyState from '@/components/EmptyState';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
-import { getItemById } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
-import type { InventoryItem } from '@/types';
-import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useItem } from '@/store/use-items-store';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,15 +12,7 @@ export default function ItemDetailsScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const [item, setItem] = useState<InventoryItem | undefined>(() =>
-    id ? getItemById(id) : undefined
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      setItem(id ? getItemById(id) : undefined);
-    }, [id])
-  );
+  const item = useItem(id);
 
   function handleBackToList() {
     if (router.canGoBack()) {

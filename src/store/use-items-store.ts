@@ -69,3 +69,9 @@ export const useItemsStore = create<ItemsState>()((set, get) => ({
     }));
   },
 }));
+
+export function useItem(id: string | undefined): InventoryItem | undefined {
+  return useItemsStore((s) =>
+    id ? s.items.find((item) => String(item.id) === id) : undefined
+  );
+}

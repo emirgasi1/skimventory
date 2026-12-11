@@ -1,7 +1,7 @@
 import ItemForm, { type ItemFormValues } from '@/components/ItemForm';
 import { FontSize, Spacing } from '@/constants/theme';
-import { getItemById, updateItem } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
+import { useItem, useItemsStore } from '@/store/use-items-store';
 import type { InventoryItem } from '@/types';
 import { parseLocalizedNumber } from '@/utils/validate-item';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -39,7 +39,8 @@ function formValuesToPatch(
 export default function EditItemScreen() {
   const theme = useTheme();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const item = id ? getItemById(id) : undefined;
+  const item = useItem(id);
+  const updateItem = useItemsStore((s) => s.updateItem);
 
   if (!item) {
     return (
@@ -50,7 +51,7 @@ export default function EditItemScreen() {
   }
 
   async function handleUpdate(values: ItemFormValues) {
-    await updateItem(item!.id, formValuesToPatch(values));
+    await updateItem(String(item!.id), formValuesToPatch(values));
     if (router.canGoBack()) {
       router.back();
     } else {
