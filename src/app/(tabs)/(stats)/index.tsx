@@ -1,13 +1,36 @@
+import EmptyState from '@/components/EmptyState';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
-import { items } from '@/data/items';
 import { useTheme } from '@/hooks/use-theme';
+import { useItemsStore } from '@/store/use-items-store';
 import { Link } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function StatsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+
+  const items = useItemsStore((s) => s.items);
+  const status = useItemsStore((s) => s.status);
+
+  if (status === 'idle' || status === 'loading') {
+    return (
+      <View style={[styles.center, { backgroundColor: theme.background }]}>
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
+    );
+  }
+
+  if (status === 'ready' && items.length === 0) {
+    return (
+      <View style={[styles.center, { backgroundColor: theme.background }]}>
+        <EmptyState
+          title="No stats yet"
+          message="Add or load inventory items to see category stats."
+        />
+      </View>
+    );
+  }
 
   const totalItems = items.length;
   const bookCount = items.filter((i) => i.category === 'book').length;
@@ -16,7 +39,9 @@ export default function StatsScreen() {
   const otherCount = items.filter((i) => i.category === 'other').length;
 
   const featuredItem =
-    [...items].sort((a, b) => (b.year ?? 0) - (a.year ?? 0))[0] ?? items[0];
+    totalItems > 0
+      ? [...items].sort((a, b) => (b.year ?? 0) - (a.year ?? 0))[0]
+      : undefined;
 
   return (
     <ScrollView
@@ -73,6 +98,12 @@ export default function StatsScreen() {
 }
 
 const styles = StyleSheet.create({
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: Spacing.xl,
+  },
   container: {
     padding: Spacing.md,
     gap: Spacing.md,
