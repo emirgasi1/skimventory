@@ -13,12 +13,11 @@ export default function StatsScreen() {
   const insets = useSafeAreaInsets();
   const { unit, toggleUnit, formatDistance } = useSettings();
 
-  
-  const { items, status } = useItemsStore(
-    useShallow((s) => ({ items: s.items, status: s.status }))
+  const { items, hydrated } = useItemsStore(
+    useShallow((s) => ({ items: s.items, hydrated: s.hydrated }))
   );
 
-  if (status === 'idle' || status === 'loading') {
+  if (!hydrated) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
         <ActivityIndicator size="large" color={theme.primary} />
@@ -26,12 +25,12 @@ export default function StatsScreen() {
     );
   }
 
-  if (status === 'ready' && items.length === 0) {
+  if (items.length === 0) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
         <EmptyState
           title="No stats yet"
-          message="Add or load inventory items to see category stats."
+          message="Add inventory items to see category stats."
         />
       </View>
     );

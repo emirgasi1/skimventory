@@ -11,7 +11,6 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -28,45 +27,19 @@ export default function HomeScreen() {
   const router = useRouter();
 
   const items = useItemsStore((s) => s.items);
-  const status = useItemsStore((s) => s.status);
-  const load = useItemsStore((s) => s.load);
-  const refresh = useItemsStore((s) => s.refresh);
+  const hydrated = useItemsStore((s) => s.hydrated);
   const deleteItem = useItemsStore((s) => s.deleteItem);
 
-  const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<string>('all');
   const [sort, setSort] = useState<'default' | 'az' | 'newest'>('default');
 
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
   const cardWidth = (width - 2 * Spacing.md - (columns - 1) * Spacing.md) / columns;
 
-  async function onRefresh() {
-    setRefreshing(true);
-    try {
-      await refresh();
-    } finally {
-      setRefreshing(false);
-    }
-  }
-
-  if (status === 'idle' || status === 'loading') {
+  if (!hydrated) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
         <ActivityIndicator size="large" color={theme.primary} />
-      </View>
-    );
-  }
-
-  if (status === 'error') {
-    return (
-      <View style={[styles.center, { backgroundColor: theme.background }]}>
-        <Text style={[styles.errorText, { color: theme.text }]}>Could not load inventory</Text>
-        <Pressable
-          style={[styles.button, { backgroundColor: theme.primary }]}
-          onPress={() => void load()}
-        >
-          <Text style={[styles.buttonText, { color: theme.onPrimary }]}>Try again</Text>
-        </Pressable>
       </View>
     );
   }
@@ -99,8 +72,6 @@ export default function HomeScreen() {
   return (
     <FlatList
       style={{ backgroundColor: theme.background }}
-      refreshing={refreshing}
-      onRefresh={onRefresh}
       contentContainerStyle={[
         styles.container,
         { paddingBottom: Spacing.md + insets.bottom },
