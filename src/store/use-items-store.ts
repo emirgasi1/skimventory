@@ -1,77 +1,62 @@
-import {
-    deleteItem as apiDeleteItem,
-    saveItem as apiSaveItem,
-    updateItem as apiUpdateItem,
-    fetchItems,
-} from '@/data/api';
+import { sampleItems } from '@/data/sample-items';
 import type { InventoryItem } from '@/types';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
-
-export type LoadStatus = 'idle' | 'loading' | 'error' | 'ready';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 type ItemsState = {
   items: InventoryItem[];
-  status: LoadStatus;
-  load: (options?: { fail?: boolean }) => Promise<void>;
-  refresh: (options?: { fail?: boolean }) => Promise<void>;
-  addItem: (input: Omit<InventoryItem, 'id'>) => Promise<InventoryItem>;
-  updateItem: (
-    id: string,
-    patch: Partial<Omit<InventoryItem, 'id'>>
-  ) => Promise<InventoryItem>;
-  deleteItem: (id: string) => Promise<void>;
+  hydrated: boolean;
+  addItem: (input: Omit<InventoryItem, 'id'>) => InventoryItem;
+  updateItem: (id: string, patch: Partial<Omit<InventoryItem, 'id'>>) => InventoryItem | undefined;
+  deleteItem: (id: string) => void;
 };
 
-export const useItemsStore = create<ItemsState>()((set, get) => ({
-  items: [],
-  status: 'idle',
-  load: async (options) => {
-    if (get().status === 'loading') return;
-    set({ status: 'loading' });
+export const useItemsStore = create<ItemsState>()(
+  persist(
+    (set) => ({
+      items: sampleItems,
+      hydrated: false,
 
-    try {
-      const data = await fetchItems(options);
-      set({ items: data, status: 'ready' });
-    } catch {
-      set({ status: 'error' });
-    }
-  },
-  refresh: async (options) => {
-    try {
-      const data = await fetchItems(options);
-      set({ items: data, status: 'ready' });
-    } catch {
-    }
-  },
-  addItem: async (input) => {
-    const created = await apiSaveItem(input);
-    set((state) => ({
-      items: [created, ...state.items],
-    }));
-    return created;
-  },
-  updateItem: async (id, patch) => {
-    const updated = await apiUpdateItem(id, patch);
-    set((state) => ({
-      items: state.items.map((item) =>
-        String(item.id) === id ? updated : item
-      ),
-    }));
-    return updated;
-  },
-  deleteItem: async (id) => {
-    try {
-      await apiDeleteItem(id);
-    } catch {
-    }
-    set((state) => ({
-      items: state.items.filter((item) => String(item.id) !== id),
-    }));
-  },
-}));
+      addItem: (input) => {
+        const created: InventoryItem = {
+          ...input,
+          id: String(Date.now()),
+        };
+        set((state) => ({ items: [created, ...state.items] }));
+        return created;
+      },
 
-export function useItem(id: string | undefined): InventoryItem | undefined {
-  return useItemsStore((s) =>
-    id ? s.items.find((item) => String(item.id) === id) : undefined
-  );
+      updateItem: (id, patch) => {
+        let updated: InventoryItem | undefined;
+        set((state) => ({
+          items: state.items.map((item) => {
+            if (String(item.id) !== id) return item;
+            updated = { ...item, ...patch, id: item.id };
+            return updated;
+          }),
+        }));
+        return updated;
+      },
+
+      deleteItem: (id) => {
+        set((state) => ({
+          items: state.items.filter((item) => String(item.id) !== id),
+        }));
+      },
+    }),
+    {
+      name: 'skimventory-items',
+      storage: createJSONStorage(() => AsyncStorage),
+      partialize: (state) => ({ items: state.items }),
+      version: 1,
+      onRehydrateStorage: () => () => {
+        useItemsStore.setState({ hydrated: true });
+      },
+    }
+  )
+);
+
+export function useItem(id: string | undefined) {
+  return useItemsStore((s) => (id ? s.items.find((item) => String(item.id) === id) : undefined));
 }
