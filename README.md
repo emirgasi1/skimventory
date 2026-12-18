@@ -33,6 +33,22 @@ Skimventory is a scan-first personal inventory app for books, tools, pantry item
 | `year` | Number | `number-pad` | Optional; if provided, must be a valid whole number between `0` and the current year |
 | `addNotes` / `notes` | Switch + Text | `default` (`sentences` capitalization) | Optional; shown only when the switch is enabled, non-empty if toggled on |
 
+## Saved on the device
+
+| State | Saved? | Reason |
+| --- | --- | --- |
+| `items` (inventory items array) | **Yes** | Data the user created or modified; must survive restarts |
+| `hydrated` (rehydration flag) | **No** | Runtime launch flag; only describes this app start |
+| Totals, category counts, filtered/sorted lists | **No** | Derived from `items` |
+| `attempt` (retry counter) | **No** | Screen-level UI state |
+| `refreshing` (pull-to-refresh state) | **No** | Screen-level UI state |
+| `filter` (selected category filter) | **No** | Screen-level UI state |
+| `sort` (selected sort order) | **No** | Screen-level UI state |
+| `values` (form field values) | **No** | Ephemeral form state |
+| `submitted` (form submit attempted flag) | **No** | Ephemeral form state |
+| `saving` (form save in-progress flag) | **No** | Ephemeral form state |
+| Auth tokens / secrets (future) | **No** | Secret; belongs in `SecureStore`, not `AsyncStorage` |
+
 ## State Map
 
 | State | Screens / Components | Local or Global |
