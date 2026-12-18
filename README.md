@@ -7,9 +7,8 @@ Skimventory is a scan-first personal inventory app for books, tools, pantry item
 - Main item type and mock data
 - Reusable item card
 - Bottom tab navigation (`Inventory` and `Stats` tabs with per-tab stack navigators)
-- Inventory list screen with pull-to-refresh, filtering, and sorting
-- Stats overview screen updating live from global store data with an empty state
-- Global Zustand store (`useItemsStore`) with single root-layout load, immutable add/update/delete actions, and a `useItem` selector
+- Inventory list screen with filtering and sorting
+- Global Zustand store (`useItemsStore`) persisted with `AsyncStorage` (`skimventory-items`, `version: 1`), `hydrated` rehydration gating, immutable add/update/delete actions, `resetToDefaults` with `Alert.alert` confirmation in Stats, and a `useItem` selector- Stats overview screen updating live from global store data with an empty state
 - Item detail screen with dynamic route (`/item/[id]`) and dynamic header title
 - Add Item (`/new-item`) and Edit Item (`/edit-item`) screens sharing a reusable `ItemForm`
 - About screen and not-found screen (`+not-found`) with safe direct-link back navigation
@@ -19,7 +18,7 @@ Skimventory is a scan-first personal inventory app for books, tools, pantry item
 - Add / edit / delete items
 - Categories and filtering
 - Empty and loading states
-- Local persistence (settings / simple copy)
+- Local persistence (`AsyncStorage` via Zustand `persist` middleware, `partialize` for `items` only)
 - Cover images in Supabase Storage
 
 ## Item Form Plan
@@ -54,7 +53,7 @@ Skimventory is a scan-first personal inventory app for books, tools, pantry item
 | State | Screens / Components | Local or Global |
 | --- | --- | --- |
 | `items` (inventory items array) | Inventory list, Item details, Edit item, Stats tab | **Global** |
-| `status` (`'idle' \| 'loading' \| 'error' \| 'ready'`) | Inventory list, Item details, Edit item, Stats tab | **Global** |
+| `hydrated` (`boolean`) | Inventory list, Stats tab | **Global** *(runtime only, not persisted)* |
 | `attempt` (retry counter) | Inventory list | **Local** |
 | `refreshing` (pull-to-refresh state) | Inventory list | **Local** |
 | `filter` (selected category filter) | Inventory list | **Local** |
