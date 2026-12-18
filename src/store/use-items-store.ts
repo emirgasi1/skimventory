@@ -10,6 +10,7 @@ type ItemsState = {
   addItem: (input: Omit<InventoryItem, 'id'>) => InventoryItem;
   updateItem: (id: string, patch: Partial<Omit<InventoryItem, 'id'>>) => InventoryItem | undefined;
   deleteItem: (id: string) => void;
+  resetToDefaults: () => Promise<void>;
 };
 
 export const useItemsStore = create<ItemsState>()(
@@ -43,6 +44,11 @@ export const useItemsStore = create<ItemsState>()(
         set((state) => ({
           items: state.items.filter((item) => String(item.id) !== id),
         }));
+      },
+
+      resetToDefaults: async () => {
+        await useItemsStore.persist.clearStorage();
+        set({ items: [...sampleItems] });
       },
     }),
     {

@@ -4,7 +4,16 @@ import { useSettings } from '@/context/settings-context';
 import { useTheme } from '@/hooks/use-theme';
 import { useItemsStore } from '@/store/use-items-store';
 import { Link } from 'expo-router';
-import { ActivityIndicator, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -13,9 +22,30 @@ export default function StatsScreen() {
   const insets = useSafeAreaInsets();
   const { unit, toggleUnit, formatDistance } = useSettings();
 
-  const { items, hydrated } = useItemsStore(
-    useShallow((s) => ({ items: s.items, hydrated: s.hydrated }))
+  const { items, hydrated, resetToDefaults } = useItemsStore(
+    useShallow((s) => ({
+      items: s.items,
+      hydrated: s.hydrated,
+      resetToDefaults: s.resetToDefaults,
+    }))
   );
+
+  function confirmReset() {
+    Alert.alert(
+      'Reset to defaults?',
+      'This clears saved inventory changes and restores the sample items.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Reset',
+          style: 'destructive',
+          onPress: () => {
+            void resetToDefaults();
+          },
+        },
+      ]
+    );
+  }
 
   if (!hydrated) {
     return (
@@ -32,6 +62,12 @@ export default function StatsScreen() {
           title="No stats yet"
           message="Add inventory items to see category stats."
         />
+        <Pressable
+          style={[styles.resetButton, { borderColor: theme.border, marginTop: Spacing.md }]}
+          onPress={confirmReset}
+        >
+          <Text style={[styles.resetText, { color: theme.text }]}>Reset to Defaults</Text>
+        </Pressable>
       </View>
     );
   }
@@ -118,6 +154,19 @@ export default function StatsScreen() {
           </Link>
         </View>
       )}
+
+      <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
+        <Text style={[styles.title, { color: theme.text }]}>Data</Text>
+        <Text style={[styles.label, { color: theme.muted }]}>
+          Restore the original sample inventory and clear local overrides.
+        </Text>
+        <Pressable
+          style={[styles.resetButton, { borderColor: theme.border }]}
+          onPress={confirmReset}
+        >
+          <Text style={[styles.resetText, { color: theme.text }]}>Reset to Defaults</Text>
+        </Pressable>
+      </View>
     </ScrollView>
   );
 }
@@ -184,5 +233,17 @@ const styles = StyleSheet.create({
     fontSize: FontSize.body,
     fontWeight: 'bold',
     marginTop: Spacing.xs,
+  },
+  resetButton: {
+    marginTop: Spacing.xs,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  resetText: {
+    fontSize: FontSize.body,
+    fontWeight: 'bold',
   },
 });
